@@ -15,7 +15,7 @@ struct ProductListAPI {
             throw URLError(.badURL)
         }
 
-        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        let request = URLRequest(url: url) // request can be customized laterr for caching ignoring or not for that purpose.
         let response = try await client.send(request, decoding: ProductListResponse.self)
         guard let products = response.products else {
             throw DecodingError.valueNotFound(
