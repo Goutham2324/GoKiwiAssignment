@@ -6,7 +6,9 @@
 //
 
 struct Product: Decodable {
-	let id: Int?
-	let title: String?
-	let category: String?
+    let id: Int
+    let title: String
+    let category: String?
+    let description: String?
+    let price: Double?
 }

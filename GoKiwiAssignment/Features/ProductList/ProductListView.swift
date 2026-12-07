@@ -1,8 +1,12 @@
 import SwiftUI
 
 struct ProductListView: View {
-    @State private var viewModel = ProductListViewModel()
+    @State private var viewModel: ProductListViewModel
     @State private var loadAttempt = 0
+
+    init(repository: any ProductRepository) {
+        _viewModel = State(initialValue: ProductListViewModel(repository: repository))
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,15 +27,28 @@ struct ProductListView: View {
                     }
 
                 case .loaded(.items(let products)):
-                    List(products.indices, id: \.self) { index in
-                        let product = products[index]
-                        VStack(alignment: .leading) {
-                            Text(product.title ?? "Untitled product")
-                                .font(.headline)
-                            if let category = product.category {
-                                Text(category)
-                                    .font(.subheadline)
+                    List {
+                        if let message = viewModel.refreshError {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(message)
                                     .foregroundStyle(.secondary)
+                                Button("Retry refresh") { loadAttempt += 1 }
+                            }
+                        }
+
+                        ForEach(products, id: \.id) { product in
+                            NavigationLink {
+                                ProductDetailView(product: product)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(product.title)
+                                        .font(.headline)
+                                    if let category = product.category {
+                                        Text(category)
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
                             }
                         }
                     }

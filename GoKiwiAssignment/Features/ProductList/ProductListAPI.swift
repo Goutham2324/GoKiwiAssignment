@@ -7,23 +7,23 @@
 
 import Foundation
 
-struct ProductListAPI {
-    private let client = HTTPClient()
+struct ProductListAPI: ProductRepository {
+    private let client: HTTPClient
+
+    init(client: HTTPClient = HTTPClient()) {
+        self.client = client
+    }
 
     func fetchProducts() async throws -> [Product] {
-        guard let url = URL(string: "https://dummyjson.com/products?limit=20&select=id,title,category") else {
-            throw URLError(.badURL)
-        }
-
-        let request = URLRequest(url: url) // request can be customized laterr for caching ignoring or not for that purpose.
-        let response = try await client.send(request, decoding: ProductListResponse.self)
-        guard let products = response.products else {
-            throw DecodingError.valueNotFound(
-                [Product].self,
-                .init(codingPath: [], debugDescription: "Missing products array.")
-            )
-        }
-
-        return products
+        var endpoint = URLComponents()
+        endpoint.scheme = "https"
+        endpoint.host = "dummyjson.com"
+        endpoint.path = "/products"
+        endpoint.queryItems = [
+            URLQueryItem(name: "limit", value: "20"),
+            URLQueryItem(name: "select", value: "id,title,category,description,price")
+        ]
+        guard let url = endpoint.url else { throw URLError(.badURL) }
+        return try await client.send(URLRequest(url: url), decoding: ProductListResponse.self).products
     }
 }

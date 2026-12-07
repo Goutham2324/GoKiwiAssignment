@@ -6,5 +6,5 @@
 //
 
 struct ProductListResponse: Decodable {
-	let products: [Product]?
+	let products: [Product]
 }
