@@ -1,3 +1,10 @@
+//
+//  HTTPClient.swift
+//  GoKiwiAssignment
+//
+//  Created by Swejan Kothamasu on 05/12/26.
+//
+
 import Foundation
 
 struct HTTPClient {

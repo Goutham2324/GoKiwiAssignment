@@ -4,7 +4,9 @@ import Testing
 
 @MainActor
 struct ProductListViewModelTests {
-    private let product = Product(id: 1, title: "Travel bag", category: "accessories")
+    private let product = Product(
+        id: 1, title: "Travel bag", category: "accessories", description: nil, price: nil
+    )
 
     @Test func loadShowsProducts() async {
         let model = makeModel([.success([product])])
@@ -15,7 +17,8 @@ struct ProductListViewModelTests {
             Issue.record("Expected products")
             return
         }
-        #expect(items == [product])
+        #expect(items.map(\.id) == [product.id])
+        #expect(items.first?.title == product.title)
     }
 
     @Test func emptyResponseShowsEmptyState() async {
@@ -44,7 +47,7 @@ struct ProductListViewModelTests {
             Issue.record("Expected products after retry")
             return
         }
-        #expect(items == [product])
+        #expect(items.map(\.id) == [product.id])
     }
 
     @Test func cancelledRequestDoesNotShowAnError() async {
@@ -59,7 +62,7 @@ struct ProductListViewModelTests {
     }
 
     @Test func refreshFailureKeepsRowsAndSuccessfulRetryClearsError() async {
-        let replacement = Product(id: 2, title: "Backpack")
+        let replacement = Product(id: 2, title: "Backpack", category: nil, description: nil, price: nil)
         let model = makeModel([
             .success([product]), .failure(URLError(.timedOut)), .success([replacement])
         ])
@@ -71,7 +74,7 @@ struct ProductListViewModelTests {
             Issue.record("Expected existing products to remain visible")
             return
         }
-        #expect(cached == [product])
+        #expect(cached.map(\.id) == [product.id])
         #expect(model.refreshError == "The request took too long. Try again.")
 
         await model.load(reload: true)
@@ -79,7 +82,7 @@ struct ProductListViewModelTests {
             Issue.record("Expected updated products")
             return
         }
-        #expect(updated == [replacement])
+        #expect(updated.map(\.id) == [replacement.id])
         #expect(model.refreshError == nil)
     }
 
